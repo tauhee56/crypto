@@ -1,0 +1,241 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  password          String
+  firstName         String
+  lastName          String
+  phone             String?
+  avatar            String?
+  role              String    @default("USER") // USER, SUPPORT, MANAGER, ADMIN
+  isEmailVerified   Boolean   @default(false)
+  emailVerifyToken  String?
+  resetPasswordToken String?
+  resetPasswordExpiry DateTime?
+  isActive          Boolean   @default(true)
+  isFrozen          Boolean   @default(false)
+  lastLogin         DateTime?
+  referralCode      String?   @unique
+  referredBy        String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  wallet            Wallet?
+  sentTransactions  Transaction[] @relation("Sender")
+  receivedTransactions Transaction[] @relation("Receiver")
+  deposits          Deposit[]
+  withdrawals       Withdrawal[]
+  adminLogs         AdminLog[]
+  notifications     Notification[]
+  supportTickets    SupportTicket[]
+  supportMessages   SupportMessage[] @relation("SupportStaff")
+  referrals         Referral[] @relation("Referrer")
+  userActivity      UserActivity[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id                String  @id @default(uuid())
+  userId            String  @unique
+  address           String  @unique
+  encryptedPrivateKey String
+  balance           Float   @default(0)
+  usdtBalance       Float   @default(0)
+  network           String  @default("sepolia")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+model Transaction {
+  id              String          @id @default(uuid())
+  type            String          // DEPOSIT, SEND, RECEIVE, FEE
+  status          String          @default("PENDING") // PENDING, CONFIRMED, FAILED, CANCELLED
+  amount          Float
+  currency        String          @default("USDT")
+  fee             Float           @default(0)
+  senderId        String?
+  receiverId      String?
+  senderAddress   String?
+  receiverAddress String
+  blockchainHash  String?
+  blockNumber     Int?
+  network         String          @default("sepolia")
+  note            String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  sender          User?   @relation("Sender", fields: [senderId], references: [id])
+  receiver        User?   @relation("Receiver", fields: [receiverId], references: [id])
+
+  @@map("transactions")
+}
+
+model Deposit {
+  id            String        @id @default(uuid())
+  userId        String
+  amount        Float
+  currency      String        @default("USD")
+  status        String        @default("PENDING") // PENDING, UNDER_REVIEW, APPROVED, REJECTED
+  bankReference String?
+  receiptPath   String?
+  adminNote     String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  convertedAmount Float?
+  convertedCurrency String?   @default("USDT")
+  exchangeRate  Float?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("deposits")
+}
+
+model Withdrawal {
+  id            String          @id @default(uuid())
+  userId        String
+  amount        Float
+  currency      String          @default("USDT")
+  status        String          @default("PENDING") // PENDING, PROCESSING, APPROVED, REJECTED, COMPLETED, FAILED
+  walletAddress String
+  bankDetails   String?
+  adminNote     String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  rejectedReason String?
+  transactionHash String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("withdrawals")
+}
+
+model AdminLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  target    String?
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  admin     User     @relation(fields: [adminId], references: [id])
+
+  @@map("admin_logs")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // DEPOSIT, WITHDRAWAL, TRANSACTION, SECURITY, PROMO, SUPPORT, WARNING
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model SupportTicket {
+  id          String         @id @default(uuid())
+  userId      String
+  subject     String
+  description String
+  priority    String         @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  status      String         @default("OPEN") // OPEN, IN_PROGRESS, WAITING_USER, RESOLVED, CLOSED
+  category    String
+  assignedTo  String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    SupportMessage[]
+
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id        String   @id @default(uuid())
+  ticketId  String
+  senderId  String
+  message   String
+  attachment String?
+  createdAt DateTime @default(now())
+
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender    User     @relation("SupportStaff", fields: [senderId], references: [id])
+
+  @@map("support_messages")
+}
+
+model Referral {
+  id        String   @id @default(uuid())
+  referrerId String
+  refereeId String?
+  referralCode String @unique
+  status    String   @default("PENDING") // PENDING, ACTIVE, COMPLETED, CANCELLED
+  reward    Float    @default(0)
+  createdAt DateTime @default(now())
+
+  referrer  User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@map("referrals")
+}
+
+model UserActivity {
+  id       String   @id @default(uuid())
+  userId   String
+  action   String
+  details  String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_activity")
+}
+
+model CMSContent {
+  id       String   @id @default(uuid())
+  key      String   @unique
+  title    String
+  content  String
+  type     String   @default("text")
+  updatedAt DateTime @updatedAt
+
+  @@map("cms_content")
+}
+
+model CryptoPriceSetting {
+  id       String   @id @default(uuid())
+  apiProvider String @unique
+  apiKey   String
+  endpoint String
+  isActive Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@map("crypto_price_settings")
+}

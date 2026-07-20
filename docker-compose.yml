@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: crypto-wallet-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-crypto_wallet}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: crypto-wallet-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@db:5432/${DB_NAME:-crypto_wallet}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      RPC_URL: ${RPC_URL}
+      USDT_CONTRACT_ADDRESS: ${USDT_CONTRACT_ADDRESS}
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: crypto-wallet-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:5000/api
+      NEXT_PUBLIC_EXPLORER_URL: https://sepolia.etherscan.io
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
