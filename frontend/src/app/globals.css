@@ -489,4 +489,65 @@
     bottom: -10%;
     left: 30%;
   }
+
+  /* === Mobile Responsive Fixes === */
+  @media (max-width: 640px) {
+
+    /* Reduce hero glow sizes on mobile */
+    .hero-glow-1 { width: 250px; height: 250px; }
+    .hero-glow-2 { width: 200px; height: 200px; }
+    .hero-glow-3 { width: 180px; height: 180px; }
+
+    /* Ticker bar font size */
+    .ticker-item {
+      padding: 0 12px !important;
+    }
+
+    /* Dashboard layout stacking */
+    .dashboard-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Card padding reduction on mobile */
+    .card-trading {
+      border-radius: 12px;
+    }
+
+    /* Prevent horizontal overflow */
+    body {
+      overflow-x: hidden;
+    }
+
+    /* Navbar button on mobile */
+    .btn-primary {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+
+    /* Table overflow on mobile */
+    table {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 768px) {
+    /* Admin & Support sidebar hidden by default */
+    .admin-sidebar {
+      display: none;
+    }
+
+    /* Hero text responsive sizing */
+    .hero-title {
+      font-size: 2.2rem;
+      line-height: 1.1;
+    }
+
+    /* Stats grid 2 columns on mobile */
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 }
+

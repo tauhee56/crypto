@@ -133,10 +133,10 @@ export default function LandingPage() {
             Trusted by 50,000+ verified users worldwide
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-black mb-6 leading-[1.05] tracking-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black mb-6 leading-[1.05] tracking-tight">
             Institutional-Grade<br/>
             <span className="text-gradient">Crypto Trading</span><br/>
-            <span className="text-[#7b8db0] text-4xl md:text-5xl font-bold">For Everyone</span>
+            <span className="text-[#7b8db0] text-3xl sm:text-4xl md:text-5xl font-bold">For Everyone</span>
           </h1>
 
           <p className="text-lg text-[#7b8db0] max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -168,12 +168,12 @@ export default function LandingPage() {
           </div>
         </motion.div>
 
-        {/* Trading Dashboard Preview */}
+        {/* Trading Dashboard Preview - hidden on mobile */}
         <motion.div
           initial={{ opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3 }}
-          className="mt-20 relative"
+          className="mt-16 relative hidden sm:block"
         >
           <div className="card-trading rounded-2xl p-5 max-w-3xl mx-auto glow">
             {/* Window chrome */}
