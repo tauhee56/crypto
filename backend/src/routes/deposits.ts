@@ -10,8 +10,18 @@ const router = Router();
 router.use(authenticate);
 
 // Configure multer for receipt uploads
-const uploadDir = process.env.UPLOAD_DIR || './uploads';
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+let uploadDir = process.env.UPLOAD_DIR || './uploads';
+if (process.env.VERCEL) {
+  uploadDir = '/tmp';
+}
+try {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn(`Warning: Could not create upload directory ${uploadDir}. Falling back to /tmp`, err);
+  uploadDir = '/tmp';
+}
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
